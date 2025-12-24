@@ -1,0 +1,106 @@
+#include <iostream>
+#include <fstream>
+#include <iomanip>
+#include <ctime>
+#include <string>
+#include <limits>
+
+using namespace std;
+
+template <typename T>
+class WeatherData {
+private:
+    T temperature;
+    T humidity;
+    T pressure;
+    string timestamp;
+
+    string getCurrentTime() const {
+        time_t now = time(nullptr);
+        string timeStr = ctime(&now);
+        timeStr.pop_back(); // remove newline
+        return timeStr;
+    }
+
+public:
+    WeatherData(T temp, T hum, T pres)
+        : temperature(temp), humidity(hum), pressure(pres),
+          timestamp(getCurrentTime()) {}
+
+    void display() const {
+        cout << fixed << setprecision(2);
+        cout << "Time        : " << timestamp << endl;
+        cout << "Temperature : " << temperature << " °C" << endl;
+        cout << "Humidity    : " << humidity << " %" << endl;
+        cout << "Pressure    : " << pressure << " hPa" << endl;
+        cout << "-------------------------------" << endl;
+    }
+
+    void saveToFile(const string& filename) const {
+        ofstream file(filename, ios::app);
+        if (!file) {
+            cerr << "File error!" << endl;
+            return;
+        }
+
+        file << fixed << setprecision(2);
+        file << "Time        : " << timestamp << endl;
+        file << "Temperature : " << temperature << " °C" << endl;
+        file << "Humidity    : " << humidity << " %" << endl;
+        file << "Pressure    : " << pressure << " hPa" << endl;
+        file << "-------------------------------" << endl;
+
+        file.close();
+    }
+};
+
+void showMenu() {
+    cout << "\n==== Weather Data Logger ====\n";
+    cout << "1. Add Weather Data\n";
+    cout << "2. Exit\n";
+    cout << "Choose an option (1 or 2): ";
+}
+
+int main() {
+    int choice;
+    float temp, hum, pres;
+    const string filename = "weather_log.txt";
+
+    while (true) {
+        showMenu();
+
+        if (!(cin >> choice)) {
+            cout << "❌ Invalid input! Please enter 1 or 2.\n";
+            cin.clear(); // clear error flag
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            continue;
+        }
+
+        switch (choice) {
+        case 1: {
+            cout << "Enter Temperature (°C): ";
+            cin >> temp;
+
+            cout << "Enter Humidity (%): ";
+            cin >> hum;
+
+            cout << "Enter Pressure (hPa): ";
+            cin >> pres;
+
+            WeatherData<float> entry(temp, hum, pres);
+            cout << "\nRecorded Data:\n";
+            entry.display();
+            entry.saveToFile(filename);
+            cout << "✅ Data saved successfully!\n";
+            break;
+        }
+
+        case 2:
+            cout << "Exiting program...\n";
+            return 0;
+
+        default:
+            cout << "❌ Please enter only 1 or 2.\n";
+        }
+    }
+}
